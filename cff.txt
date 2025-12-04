@@ -1,0 +1,141 @@
+#HASHER (SHA256)
+• Save as: C:\EZ_Tools\evidence_original.txt
+3
+Calculate Baseline Hash
+• Open Command Prompt → cd C:\EZ_Tools
+• Run:
+cmd Hasher.exe -f evidence_original.txt --sha256
+
+Observation: Even a one-word change results in a completely different 64-character hash
+due to the avalanche effect in SHA-256.
+
+
+#IP Tracking
+1. Record IP, MAC, Gateway, DNS      ipconfig /all
+2. Find an ESTABLISHED connection → note PID    netstat -ano
+3. Count hops, identify first hop(gateway)
+tracert www.google.com
+
+
+
+#wireshark
+Protocols differ in packet size.
+
+Some protocols send many small packets, so they rank high in packet count but low in bytes.
+Example: DNS, ICMP → lots of tiny packets (50–200 bytes).
+
+Other protocols send fewer but much larger packets, so they rank low in packet count but high in bytes.
+Example: QUIC, video streaming, file downloads → large packets (close to MTU), carrying heavy data.
+
+In short:
+Packet count shows how often a protocol appears; byte count shows how much data it carries. Different protocols send different-sized packets, so the rankings differ.
+
+
+
+
+#Hive 
+==================== REGISTRY FORENSICS COMMANDS (FULL PRACTICAL) ====================
+
+NTUSER.DAT HIVE ANALYSIS (HKCU)
+--------------------------------
+1. Recently Typed Run Commands (RunMRU)
+reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU"
+
+2. Recently Opened Files (RecentDocs)
+reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\RecentDocs"
+
+3. Typed URLs in Internet Explorer
+reg query "HKCU\Software\Microsoft\Internet Explorer\TypedURLs"
+
+4. Program Execution History (UserAssist)
+reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist" /s
+
+5. Windows Explorer Search History
+reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\WordWheelQuery"
+
+6. User Shell Folders
+reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders"
+
+7. User Desktop Wallpaper Path
+reg query "HKCU\Control Panel\Desktop" /v Wallpaper
+
+8. Open/Save Dialog History
+reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\OpenSavePidlMRU"
+
+9. Microsoft Office Recent Files
+reg query "HKCU\Software\Microsoft\Office\16.0\Common\Identity" /s
+
+
+SOFTWARE, SYSTEM, SAM HIVE ANALYSIS (HKLM)
+--------------------------------------------
+(Save copies of locked hives first – Run CMD as Administrator)
+reg save HKLM\SAM C:\temp\SAM.bak
+reg save HKLM\SYSTEM C:\temp\SYSTEM.bak
+reg save HKLM\SOFTWARE C:\temp\SOFTWARE.bak
+
+1. Installed Programs (Uninstall entries)
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"
+
+2. 32-bit Installed Programs on a 64-bit OS
+reg query "HKLM\SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall"
+
+3. Autostart Programs
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
+
+4. Connected USB Devices
+reg query "HKLM\SYSTEM\CurrentControlSet\Enum\USBSTOR"
+
+5. Computer Name
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\ComputerName\ComputerName"
+
+6. Time Zone Information
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation"
+
+7. Registered Owner / Organization
+reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v RegisteredOwner
+reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v RegisteredOrganization
+
+8. Network Card Information
+reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\NetworkCards"
+
+
+SYSTEM HIVE EXTRA EVIDENCE
+---------------------------
+1. Last Known Good Configuration
+reg query "HKLM\SYSTEM\Select" /v LastKnownGood
+
+2. List All Services
+reg query "HKLM\SYSTEM\CurrentControlSet\Services"
+
+3. Last Shutdown Time
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\Windows" /v ShutdownTime
+
+4. Mounted Drives / Volumes
+reg query "HKLM\SYSTEM\MountedDevices"
+
+
+USRCLASS.DAT ANALYSIS (HKCU Alias)
+-----------------------------------
+1. Shellbags (Folder Access Evidence)
+reg query "HKCU\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags"
+
+2. File Association for .txt
+reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.txt"
+
+3. URL Protocol Handlers
+reg query "HKCU\Software\Classes\mailto"
+reg query "HKCU\Software\Classes\http"
+
+
+AMCACHE.HVE ANALYSIS (Offline Only)
+------------------------------------
+*Cannot be queried using reg.exe*
+
+Location:
+C:\Windows\AppCompat\Programs\Amcache.hve
+
+Load using Registry Explorer → File → Load Hive
+Then navigate to:
+Root → InventoryApplication
+
+========================================================================================
